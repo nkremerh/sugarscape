@@ -1,7 +1,7 @@
 import math
 
 class Cell:
-    def __init__(self, x, y, environment, maxSugar=0, maxSpice=0, growbackRate=0):
+    def __init__(self, x, y, environment, maxSugar=0, maxSpice=0):
         self.x = x
         self.y = y
         self.environment = environment
@@ -9,7 +9,7 @@ class Cell:
         self.maxSpice = maxSpice
 
         self.agent = None
-        self.hemisphere = "north" if self.x >= self.environment.equator else "south"
+        self.hemisphere = "north" if self.y < self.environment.equator else "south"
         self.neighbors = {}
         self.pollution = 0
         self.pollutionFlux = 0
@@ -109,7 +109,7 @@ class Cell:
         self.pollutionFlux = meanPollution
 
     def findSouthNeighbor(self):
-        if self.environment.wraparound == False and self.y + 1 < self.environment.height - 1:
+        if self.environment.wraparound == False and self.y + 1 > self.environment.height - 1:
             return None
         southNeighbor = self.environment.findCell(self.x, (self.y + 1 + self.environment.height) % self.environment.height)
         return southNeighbor
@@ -146,5 +146,5 @@ class Cell:
         if self.agent != None:
             string = "-A-"
         else:
-            string = f"{str(self.sugar)}/{str(self.spice)}"
+            string = f"{self.sugar}/{self.spice}"
         return string

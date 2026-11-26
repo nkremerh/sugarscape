@@ -61,45 +61,46 @@ class Environment:
     def doCellUpdate(self):
         for i in range(self.width):
             for j in range(self.height):
-                cellCurrSugar = self.grid[i][j].sugar
-                cellCurrSpice = self.grid[i][j].spice
-                cellMaxSugar = self.grid[i][j].maxSugar
-                cellMaxSpice = self.grid[i][j].maxSpice
-                cellSeason = self.grid[i][j].season
+                cell = self.grid[i][j]
+                cellCurrSugar = cell.sugar
+                cellCurrSpice = cell.spice
+                cellMaxSugar = cell.maxSugar
+                cellMaxSpice = cell.maxSpice
+                cellSeason = cell.season
                 sugarRegrowth = min(cellCurrSugar + self.sugarRegrowRate, cellMaxSugar)
                 spiceRegrowth = min(cellCurrSpice + self.spiceRegrowRate, cellMaxSpice)
-                self.grid[i][j].timestep = self.timestep
+                cell.timestep = self.timestep
                 if self.seasonInterval > 0:
                     if self.timestep % self.seasonInterval == 0:
-                        self.grid[i][j].updateSeason()
+                        cell.updateSeason()
                     if (cellSeason == "wet") or (cellSeason == "dry" and self.seasonalGrowbackCountdown == self.seasonalGrowbackDelay):
-                        if self.grid[i][j].sugar + self.sugarRegrowRate != self.grid[i][j].sugar:
-                            self.grid[i][j].sugarLastProduced = self.sugarRegrowRate
+                        if cell.sugar + self.sugarRegrowRate != cell.sugar:
+                            cell.sugarLastProduced = self.sugarRegrowRate
                         else:
-                            self.grid[i][j].sugarLastProduced = 0
-                        if self.grid[i][j].spice + self.spiceRegrowRate != self.grid[i][j].spice:
-                            self.grid[i][j].spiceLastProduced = self.spiceRegrowRate
+                            cell.sugarLastProduced = 0
+                        if cell.spice + self.spiceRegrowRate != cell.spice:
+                            cell.spiceLastProduced = self.spiceRegrowRate
                         else:
-                            self.grid[i][j].spiceLastProduced = 0
-                        self.grid[i][j].sugar = sugarRegrowth
-                        self.grid[i][j].spice = spiceRegrowth
+                            cell.spiceLastProduced = 0
+                        cell.sugar = sugarRegrowth
+                        cell.spice = spiceRegrowth
                 else:
-                    if self.grid[i][j].sugar + self.sugarRegrowRate != self.grid[i][j].sugar:
-                        self.grid[i][j].sugarLastProduced = self.sugarRegrowRate
+                    if cell.sugar + self.sugarRegrowRate != cell.sugar:
+                        cell.sugarLastProduced = self.sugarRegrowRate
                     else:
-                        self.grid[i][j].sugarLastProduced = 0
-                    if self.grid[i][j].spice + self.spiceRegrowRate != self.grid[i][j].spice:
-                        self.grid[i][j].spiceLastProduced = self.spiceRegrowRate
+                        cell.sugarLastProduced = 0
+                    if cell.spice + self.spiceRegrowRate != cell.spice:
+                        cell.spiceLastProduced = self.spiceRegrowRate
                     else:
-                        self.grid[i][j].spiceLastProduced = 0
-                    self.grid[i][j].sugar = sugarRegrowth
-                    self.grid[i][j].spice = spiceRegrowth
+                        cell.spiceLastProduced = 0
+                    cell.sugar = sugarRegrowth
+                    cell.spice = spiceRegrowth
         if self.pollutionDiffusionStart <= self.timestep <= self.pollutionDiffusionEnd and self.pollutionDiffusionDelay > 0 and self.pollutionDiffusionCountdown == self.pollutionDiffusionDelay:
-            for i in range(self.height):
-                for j in range(self.width):
+            for i in range(self.width):
+                for j in range(self.height):
                     self.grid[i][j].findPollutionFlux()
-            for i in range(self.height):
-                for j in range(self.width):
+            for i in range(self.width):
+                for j in range(self.height):
                     self.grid[i][j].doPollutionDiffusion()
 
     def doTimestep(self, timestep):
@@ -174,7 +175,7 @@ class Environment:
 
     def findWraparoundDistance(self, delta, border):
         delta = abs(delta)
-        if self.sugarscape.configuration["environmentWraparound"] == True and delta > border / 2:
+        if self.wraparound == True and delta > border / 2:
             delta = border - delta
         return delta
 
