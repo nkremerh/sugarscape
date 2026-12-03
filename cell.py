@@ -26,7 +26,8 @@ class Cell:
         self.timestep = 0
 
     def doPollutionDiffusion(self):
-        self.pollution = self.pollutionFlux
+        self.pollution += self.pollutionFlux
+        self.pollutionFlux = 0
 
     def doSpiceConsumptionPollution(self, spiceConsumed):
         if self.isPollutionEnabled() == True:
@@ -146,21 +147,20 @@ class Cell:
             flowRate = config.get("environmentRiverPollutionFlowRate", 0.5)
             distFromRiverStart = self.findDistToRiver()[3]
             neighborCells = self.neighbors
-            upstreamCells = []
+            downstreamCells = []
 
             for cell in neighborCells.values():
                 if cell != None and getattr(cell, 'waterCapacity', 0.0) == 1.0:
                     cellDistFromRiverStart = cell.findDistToRiver()[3]
                     # Consider the cell upstream only if it is sufficiently far from the current cell along the river
-                    if cellDistFromRiverStart < distFromRiverStart - 0.5:
-                        upstreamCells.append(cell)
+                    if cellDistFromRiverStart > distFromRiverStart - 0.5:
+                        downstreamCells.append(cell)
 
-            if upstreamCells:
-                self.pollutionFlux = 0.0
-                for upstreamCell in upstreamCells:
-                    #TODO Fix bug: this will multiply pollution
-                    self.pollutionFlux += (flowRate * upstreamCell.pollution) + ((1.0 - flowRate) * self.pollution)
-                self.pollutionFlux /= len(upstreamCells)
+            if downstreamCells:
+                outflow = flowRate * self.pollution
+                self.pollutionFlux -= outflow
+                for downstreamCell in downstreamCells:
+                    downstreamCell.pollutionFlux += outflow / len(downstreamCells)
                 return
 
         # Standard pollution diffusion for non-river cells and floodplain cells
@@ -169,7 +169,7 @@ class Cell:
             meanPollution += neighbor.pollution
         if len(self.neighbors) > 0:
             meanPollution = meanPollution / (len(self.neighbors))
-        self.pollutionFlux = meanPollution
+        self.pollutionFlux += meanPollution - self.pollution
 
     # The river is thicker farther away from the equator for wet seasons so in order to make a smoooth trnasition
     def findRiverTaper(self):
