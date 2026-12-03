@@ -1586,7 +1586,7 @@ def verifyConfiguration(configuration):
             configType = type(configValue[0])
             if configName in timeframes:
                 configuration[configName] = sortConfigurationTimeframes(configuration, configName)
-            else:
+            elif configName not in ["environmentRiverCoordinates", "environmentLakeCoordinates"]:
                 configValue.sort()
             if configName not in negativesAllowed and (configType == int or configType == float):
                 for i in range(len(configValue)):
