@@ -14,6 +14,7 @@ class Environment:
         self.inGroupAgeAbsoluteRanges = configuration.get("ageistAbsoluteRanges", [])
         self.inGroupAgeRelativeRange = configuration.get("ageistRelativeRange", 0)
         self.inGroupRaces = configuration["inGroupRaces"]
+        self.lakeMeanPollution = 0
         self.maxCombatLoot = configuration["maxCombatLoot"]
         self.neighborhoodMode = configuration["neighborhoodMode"]
         self.pollutionDiffusionCountdown = configuration["pollutionDiffusionDelay"]
@@ -115,6 +116,15 @@ class Environment:
                     self.grid[i][j].sugar = sugarRegrowth
                     self.grid[i][j].spice = spiceRegrowth
         if self.pollutionDiffusionStart <= self.timestep <= self.pollutionDiffusionEnd and self.pollutionDiffusionDelay > 0 and self.pollutionDiffusionCountdown == self.pollutionDiffusionDelay:
+            lakeCells = []
+            for i in range(self.width):
+                for j in range(self.height):
+                    cell = self.grid[i][j]
+                    if cell.insideLake():
+                        lakeCells.append(cell)
+
+            if len(lakeCells) > 0:
+                self.lakeMeanPollution = sum(cell.pollution for cell in lakeCells) / len(lakeCells)
             for i in range(self.width):
                 for j in range(self.height):
                     self.grid[i][j].findPollutionFlux()

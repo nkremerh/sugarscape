@@ -1966,6 +1966,7 @@ if __name__ == "__main__":
                      "environmentRiverPollutionFlowing": True,
                      "environmentRiverPollutionFlowRate": 0.5,
                      "environmentRiverCoordinates": [[0, 25], [50, 25]],
+                     "environmentLakeCoordinates": [],
                      "environmentSeasonalGrowbackDelay": 0,
                      "environmentSeasonInterval": 50,
                      "environmentSexistGroups": [],

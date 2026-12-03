@@ -81,6 +81,22 @@ class Cell:
             totalDistanceFromRiverStart += math.hypot(dx, dy)
         return closestDistance, startPoint, endPoint, distFromRiverStart
 
+    def insideLake(self):
+        config = self.environment.sugarscape.configuration
+        lakeCoordinates = config.get("environmentLakeCoordinates", [])
+        if not lakeCoordinates:
+            return False
+        x, y = self.x, self.y
+        inside = False
+        j = len(lakeCoordinates) - 1
+        for i in range(len(lakeCoordinates)):
+            xi, yi = lakeCoordinates[i]
+            xj, yj = lakeCoordinates[j]
+            if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi) + xi):
+                inside = not inside
+            j = i
+        return inside
+
     def findEastNeighbor(self):
         if self.environment.wraparound == False and self.x + 1 > self.environment.width - 1:
             return None
@@ -139,6 +155,9 @@ class Cell:
         return northNeighbor
 
     def findPollutionFlux(self):
+        if self.insideLake():
+            self.pollutionFlux += self.environment.lakeMeanPollution - self.pollution
+            return
         config = self.environment.sugarscape.configuration
         waterPolFlow = config.get("environmentRiverPollutionFlowing", True)
 
@@ -415,6 +434,9 @@ class Cell:
 
         else:
             self.waterCapacity = 0.0
+
+        if self.insideLake():
+            self.waterCapacity = 1.0
 
         # Preserve base max capacities so when river shrinks it restores original values
         if not hasattr(self, 'baseMaxSugar') or self.maxSugar > self.baseMaxSugar:
